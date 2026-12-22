@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الارتياح - إدارة المحل</title>
+<style>
+body{font-family:Arial;background:#f1f4f2;margin:0;color:#222}
+header{background:#087d59;color:white;padding:22px;text-align:center}
+main{padding:15px}
+.card{background:white;padding:16px;margin:12px 0;border-radius:12px;box-shadow:0 2px 7px #ddd}
+button{background:#087d59;color:white;border:0;padding:12px;border-radius:8px;margin:4px;cursor:pointer}
+input{width:90%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:7px}
+h3{color:#087d59}
+#result{font-weight:bold;color:#087d59}
+</style>
+</head>
+<body>
+<header>
+<h2>الارتياح</h2>
+<p>نظام إدارة المحل التجاري</p>
+</header>
+<main>
+<div class="card">
+<h3>لوحة التحكم</h3>
+<p>إجمالي المبيعات اليوم</p>
+<h2 id="total">0 جنيه</h2>
+</div>
+
+<div class="card">
+<h3>تسجيل عملية بيع</h3>
+<input id="product" placeholder="اسم الصنف">
+<input id="quantity" type="number" placeholder="الكمية">
+<input id="price" type="number" placeholder="سعر الوحدة بالجنيه">
+<button onclick="addSale()">تسجيل البيع</button>
+<p id="result"></p>
+</div>
+
+<div class="card">
+<h3>سجل المبيعات</h3>
+<div id="sales"></div>
+</div>
+
+<div class="card">
+<h3>إدارة المخزون</h3>
+<input id="stockname" placeholder="اسم الصنف">
+<input id="stockqty" type="number" placeholder="الكمية">
+<button onclick="addStock()">إضافة للمخزون</button>
+<div id="stock"></div>
+</div>
+</main>
+
+<script>
+let sales=JSON.parse(localStorage.getItem("sales")||"[]");
+let stock=JSON.parse(localStorage.getItem("stock")||"[]");
+
+function show(){
+let total=sales.reduce((s,x)=>s+x.total,0);
+document.getElementById("total").innerText=total.toLocaleString()+" جنيه";
+document.getElementById("sales").innerHTML=sales.map(x=>
+"<p>"+x.name+" - "+x.qty+" × "+x.price+" = "+x.total.toLocaleString()+" جنيه</p>"
+).join("");
+document.getElementById("stock").innerHTML=stock.map(x=>
+"<p>"+x.name+" : "+x.qty+"</p>"
+).join("");
+}
+
+function addSale(){
+let name=document.getElementById("product").value;
+let qty=Number(document.getElementById("quantity").value);
+let price=Number(document.getElementById("price").value);
+if(!name||qty<=0||price<=0){alert("أدخل البيانات بصورة صحيحة");return;}
+sales.push({name,qty,price,total:qty*price});
+localStorage.setItem("sales",JSON.stringify(sales));
+document.getElementById("product").value="";
+document.getElementById("quantity").value="";
+document.getElementById("price").value="";
+document.getElementById("result").innerText="تم تسجيل البيع بنجاح";
+show();
+}
+
+function addStock(){
+let name=document.getElementById("stockname").value;
+let qty=Number(document.getElementById("stockqty").value);
+if(!name||qty<=0){alert("أدخل اسم الصنف والكمية");return;}
+stock.push({name,qty});
+localStorage.setItem("stock",JSON.stringify(stock));
+document.getElementById("stockname").value="";
+document.getElementById("stockqty").value="";
+show();
+}
+show();
+</script>
+</body>
+</html>
